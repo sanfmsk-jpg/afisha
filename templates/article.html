@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block title %}{{ a.title }}{% endblock %}
 {% block description %}{{ a.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ url_for('static', filename='img/og/article-weekend.jpg', _external=True) }}{% endblock %}
+{% block og_image_alt %}Обложка статьи «{{ a.h1 }}»{% endblock %}
 {% block head %}
 <link rel="canonical" href="{{ url_for('article_page', slug=a.slug, _external=True) }}">
 <script type="application/ld+json">

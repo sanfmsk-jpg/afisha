@@ -6,6 +6,22 @@
 <title>{% block title %}Афиша мероприятий{% endblock %}</title>
 <meta name="description" content="{% block description %}Афиша мероприятий: концерты, выставки, мастер-классы, лекции и театр в шести городах. Фильтр по датам.{% endblock %}">
 {% block head %}{% endblock %}
+{% block social %}
+<meta property="og:site_name" content="Афиша мероприятий">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{{ self.title()|trim }}">
+<meta property="og:description" content="{{ self.description()|trim }}">
+<meta property="og:url" content="{{ request.base_url }}">
+<meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='img/og/default.jpg', _external=True) }}{% endblock %}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{% block og_image_alt %}Афиша мероприятий: концерты, выставки, мастер-классы и лекции{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ self.title()|trim }}">
+<meta name="twitter:description" content="{{ self.description()|trim }}">
+<meta name="twitter:image" content="{{ self.og_image()|trim }}">
+{% endblock %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body{% if goal_once %} data-goal-once="{{ goal_once }}"{% endif %}>
