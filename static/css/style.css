@@ -406,3 +406,28 @@ h1, h2, h3 { line-height: 1.22; margin: 0; letter-spacing: -.01em; }
 .article-card h2 { font-size: 22px; margin: 0 0 8px; }
 .article-card p { margin: 0 0 8px; color: var(--ink-2); }
 @media (max-width: 640px) { .article h1 { font-size: 26px; } .article-body p, .article-body li { font-size: 16px; } }
+
+
+/* --- Мобильная версия: текст не мельче 16 px, области нажатия не меньше 48×48 px ---------- */
+a, button, select, label, input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+@media (max-width: 768px), (pointer: coarse) {
+  /* текст */
+  .nav, .logo__text, .btn, .btn--lg, .chip, .field__label, .field input, .field select, .field textarea,
+  .check, .card__cat, .card__day small, .card__meta, .card__venue, .card__sum, .card__title, .price, .fav,
+  .results__title, .flash, .link, .link-danger, .footer, .article-meta, .article-body figcaption,
+  .article-table th, .article-table td, .auth__alt, .auth__alt a, dt, dd, .crumbs, .stat, .tag, .table td, .table th,
+  .tab, .hero p, .cta .cta__text, .form__hint, small, .nav .btn, .footer__in span, .auth__demo, .auth__demo b,
+  .auth__demo span, .specs dt, .specs dd, .visit__label, .fav__label, .fav__count, .stat span, .tile span, .visit select, .visit input,
+  .badge, .status { font-size: 16px; }
+  /* области нажатия */
+  .logo { min-height: 48px; }
+  .nav a, .nav .btn, .nav .link { min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; }
+  .nav .btn { padding-inline: 14px; }
+  .btn, .btn--wide, .fav, .fav--big, .link, .link-danger, .tab { min-height: 48px; }
+  .field input, .field select, .field textarea, .visit select, .visit input { min-height: 48px; }
+  .chip { min-height: 48px; display: inline-flex; align-items: center; }
+  .check { min-height: 48px; }
+  .check input { width: 24px; height: 24px; }
+  .crumbs a, .footer a, .auth__alt a, .article-table a { display: inline-block; min-height: 48px; line-height: 48px; }
+  .card__title a { display: flex; align-items: center; min-height: 48px; }
+}
