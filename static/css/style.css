@@ -381,3 +381,26 @@ h1, h2, h3 { line-height: 1.22; margin: 0; letter-spacing: -.01em; }
   .hero h1 { font-size: 24px; }
   .filters { padding: 14px; }
 }
+
+
+/* --- Статьи --------------------------------------------------------------- */
+.article { max-width: 760px; padding-bottom: 48px; }
+.article h1 { font-size: 34px; margin-bottom: 8px; }
+.article-meta { color: var(--ink-2); font-size: 14px; margin: 0 0 20px; }
+.article-lead { font-size: 18px; color: var(--ink); }
+.article-body h2 { font-size: 24px; margin: 32px 0 10px; }
+.article-body p, .article-body li { font-size: 17px; line-height: 1.65; }
+.article-body ul { padding-left: 22px; }
+.article-body figure { margin: 22px 0; }
+.article-body img { max-width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+.article-body figcaption { color: var(--ink-2); font-size: 14px; margin-top: 6px; }
+.article-body a { text-decoration: underline; text-underline-offset: 2px; }
+.article-table { width: 100%; border-collapse: collapse; margin: 18px 0; background: var(--surface); }
+.article-table caption { text-align: left; font-weight: 600; padding: 0 0 8px; color: var(--ink); }
+.article-table th, .article-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; font-size: 15.5px; }
+.article-table th { background: #eef0f7; }
+.article-list { display: grid; gap: 16px; max-width: 760px; padding-bottom: 48px; }
+.article-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.article-card h2 { font-size: 22px; margin: 0 0 8px; }
+.article-card p { margin: 0 0 8px; color: var(--ink-2); }
+@media (max-width: 640px) { .article h1 { font-size: 26px; } .article-body p, .article-body li { font-size: 16px; } }

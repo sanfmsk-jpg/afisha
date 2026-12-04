@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Афиша мероприятий{% endblock %}</title>
+<meta name="description" content="{% block description %}Афиша мероприятий: концерты, выставки, мастер-классы, лекции и театр в шести городах. Фильтр по датам.{% endblock %}">
+{% block head %}{% endblock %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body{% if goal_once %} data-goal-once="{{ goal_once }}"{% endif %}>
@@ -17,6 +19,7 @@
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a class="nav__catalog" href="{{ url_for('catalog') }}">Каталог</a>
+      <a href="{{ url_for('articles_list') }}">Статьи</a>
       {% if user %}
         <a href="{{ url_for('profile') }}">Личный кабинет</a>
         {% if user.role == 'admin' %}

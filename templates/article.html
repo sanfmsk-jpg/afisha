@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block description %}{{ a.description }}{% endblock %}
+{% block head %}
+<link rel="canonical" href="{{ url_for('article_page', slug=a.slug, _external=True) }}">
+<script type="application/ld+json">
+{{ {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  'headline': a.h1,
+  'description': a.description,
+  'image': url_for('static', filename=a.image, _external=True),
+  'datePublished': a.published,
+  'dateModified': a.modified,
+  'inLanguage': 'ru',
+  'mainEntityOfPage': {'@type': 'WebPage', '@id': url_for('article_page', slug=a.slug, _external=True)},
+  'author': {'@type': 'Person', 'name': 'Алексей Передрий'},
+  'publisher': {'@type': 'Organization', 'name': 'Афиша мероприятий', 'url': url_for('catalog', _external=True)}
+}|tojson(indent=2) }}
+</script>
+{% endblock %}
+{% block content %}
+<article class="article">
+  <nav class="crumbs" aria-label="Навигационная цепочка">
+    <a href="{{ url_for('catalog') }}">Каталог</a> / <a href="{{ url_for('articles_list') }}">Статьи</a>
+  </nav>
+  <h1>{{ a.h1 }}</h1>
+  <p class="article-meta">Опубликовано <time datetime="{{ a.published }}">{{ a.published|rudate(with_time=False, with_year=True) }}</time>. Автор: Алексей Передрий</p>
+  <div class="article-body">
+    {% include body_template %}
+  </div>
+</article>
+{% endblock %}

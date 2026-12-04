@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Статьи — Афиша мероприятий{% endblock %}
+{% block description %}Статьи о том, как выбирать мероприятия, планировать выходные и находить бесплатные события в городе.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Статьи</h1>
+  <p>Советы о том, как выбрать мероприятие, спланировать выходные и найти бесплатные события.</p>
+</section>
+<div class="article-list">
+  {% for it in items %}
+  <article class="article-card">
+    <h2><a href="{{ url_for('article_page', slug=it.slug) }}">{{ it.h1 }}</a></h2>
+    <p>{{ it.lead }}</p>
+    <p class="article-meta"><time datetime="{{ it.published }}">{{ it.published|rudate(with_time=False, with_year=True) }}</time></p>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

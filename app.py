@@ -13,6 +13,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import articles as articles_data
 import db
 
 app = Flask(__name__)
@@ -430,6 +431,23 @@ def event_delete(event_id):
     db.execute('DELETE FROM events WHERE id = ?', (event_id,))
     flash('Мероприятие удалено', 'warn')
     return redirect(url_for('admin'))
+
+
+# --- Статьи (контент-маркетинг) ---------------------------------------------
+
+@app.route('/articles')
+def articles_list():
+    return render_template('articles.html', items=articles_data.ARTICLES)
+
+
+@app.route('/articles/<slug>')
+def article_page(slug):
+    article = articles_data.get_article(slug)
+    if article is None:
+        abort(404)
+    others = [x for x in articles_data.ARTICLES if x['slug'] != slug]
+    return render_template('article.html', a=article, others=others,
+                           body_template='articles/%s.html' % slug)
 
 
 @app.errorhandler(403)
