@@ -21,7 +21,11 @@
 <h2>Шаг 3. Найдите мероприятия по датам</h2>
 <p>Быстрее всего работает фильтр дат. Откройте <a href="{{ url_for('catalog', period='weekend') }}">афишу на выходные</a>: страница покажет события субботы и воскресенья. Другой срок задаёт шаблон «Неделя» или «Месяц», а точные даты вводят вручную. Так строится и афиша мероприятий на неделю. Сузьте список городом и категорией либо найдите событие по названию и площадке.</p>
 <figure>
-  <img src="{{ url_for('static', filename='img/articles/filter-dates.webp') }}" width="1100" height="225" alt="Панель фильтров афиши: быстрый выбор периода, даты, город, категория и поиск" loading="lazy">
+  <img src="{{ url_for('static', filename='img/articles/filter-dates.webp') }}"
+       srcset="{{ url_for('static', filename='img/articles/filter-dates-480.webp') }} 480w,
+               {{ url_for('static', filename='img/articles/filter-dates-800.webp') }} 800w,
+               {{ url_for('static', filename='img/articles/filter-dates.webp') }} 1100w"
+       sizes="(max-width: 780px) calc(100vw - 28px), 760px" decoding="async" width="1100" height="225" alt="Панель фильтров афиши: быстрый выбор периода, даты, город, категория и поиск" loading="lazy">
   <figcaption>Панель фильтров: период, город и категория выбираются в одном месте.</figcaption>
 </figure>
 <p>Ищете, куда сходить на выходных в Москве или в Санкт-Петербурге? Выберите город в списке. Казань, Екатеринбург, Нижний Новгород и Сочи работают с тем же фильтром.</p>
@@ -32,7 +36,11 @@
 <h2>Шаг 4. Сохраните план</h2>
 <p>Отметьте события кнопкой «Пойду». Мероприятие попадёт в личный кабинет, а карточка покажет число желающих. После визита добавьте событие в историю и оставьте короткий отзыв. Личный кабинет собирает ближайшие планы и прошедшие посещения в двух вкладках, поэтому расписание выходных всегда под рукой.</p>
 <figure>
-  <img src="{{ url_for('static', filename='img/articles/plan-steps.webp') }}" width="1100" height="520" alt="Схема из четырёх шагов: время и бюджет, формат, поиск по датам, сохранение плана" loading="lazy">
+  <img src="{{ url_for('static', filename='img/articles/plan-steps.webp') }}"
+       srcset="{{ url_for('static', filename='img/articles/plan-steps-480.webp') }} 480w,
+               {{ url_for('static', filename='img/articles/plan-steps-800.webp') }} 800w,
+               {{ url_for('static', filename='img/articles/plan-steps.webp') }} 1100w"
+       sizes="(max-width: 780px) calc(100vw - 28px), 760px" decoding="async" width="1100" height="520" alt="Схема из четырёх шагов: время и бюджет, формат, поиск по датам, сохранение плана" loading="lazy">
   <figcaption>Четыре шага планирования выходных.</figcaption>
 </figure>
 
