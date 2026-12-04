@@ -67,6 +67,10 @@
   <div class="wrap footer__in">
     <span>Афиша мероприятий &copy; {{ now.year }}</span>
     <span>Курсовой проект по МДК.09.01 &middot; Передрий А. В., 4ИСИП-1023</span>
+    <span class="footer__contacts">Связаться:
+      <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>,
+      <a href="tel:{{ contact_phone_href }}">{{ contact_phone }}</a>
+    </span>
   </div>
 </footer>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

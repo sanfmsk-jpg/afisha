@@ -8,6 +8,7 @@
 import datetime as dt
 import functools
 import os
+import re
 
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
@@ -85,7 +86,11 @@ def load_user():
 @app.context_processor
 def inject_globals():
     ym_id = app.config['YM_COUNTER_ID']
+    phone = os.environ.get('AFISHA_PHONE', '+7 (495) 000-00-00')   # заглушка: заменить настоящим номером
     return {
+        'contact_email': os.environ.get('AFISHA_EMAIL', 'hello@afisha.example'),   # заглушка
+        'contact_phone': phone,
+        'contact_phone_href': re.sub(r'[^\d+]', '', phone),
         'ym_id': ym_id,
         'ym_live': ym_id.isdigit() and ym_id != YM_PLACEHOLDER,
         # цель, которую нужно один раз отправить после перехода (регистрация)

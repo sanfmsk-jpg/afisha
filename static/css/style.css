@@ -431,3 +431,5 @@ a, button, select, label, input[type="checkbox"], input[type="radio"] { touch-ac
   .crumbs a, .footer a, .auth__alt a, .article-table a { display: inline-block; min-height: 48px; line-height: 48px; }
   .card__title a { display: flex; align-items: center; min-height: 48px; }
 }
+@media (max-width: 440px) { .nav a.nav__catalog { display: none; } }
+.footer__contacts a { white-space: nowrap; }

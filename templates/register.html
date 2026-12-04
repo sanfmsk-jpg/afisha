@@ -7,15 +7,17 @@
   <form class="form" method="post">
     <label class="field">
       <span class="field__label">Фамилия, имя и отчество</span>
-      <input type="text" name="full_name" required minlength="3" placeholder="Иванов Иван Иванович">
+      <input type="text" name="full_name" required minlength="3" placeholder="Иванов Иван Иванович"
+             autocomplete="name">
     </label>
     <label class="field">
       <span class="field__label">Электронная почта</span>
-      <input type="email" name="email" required placeholder="user@mail.ru">
+      <input type="email" name="email" required placeholder="user@mail.ru"
+             autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
     </label>
     <label class="field">
       <span class="field__label">Пароль (не менее 6 символов)</span>
-      <input type="password" name="password" required minlength="6">
+      <input type="password" name="password" required minlength="6" autocomplete="new-password">
     </label>
     <label class="field">
       <span class="field__label">Город по умолчанию</span>
