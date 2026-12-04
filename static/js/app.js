@@ -125,9 +125,36 @@
       }
     };
     [name, email].forEach(function (el) { el.addEventListener('input', messages); });
+    // Сообщение об ошибке выводится прямо под полем (его читают и скринридеры), а не только во всплывающей подсказке
+    var showError = function (input) {
+      var holder = input.closest('.field');
+      var err = holder.querySelector('.field__err');
+      if (input.validationMessage) {
+        if (!err) {
+          err = document.createElement('span');
+          err.className = 'field__err';
+          err.id = form.id + '-' + input.name + '-err';
+          holder.appendChild(err);
+        }
+        err.textContent = input.validationMessage;
+        holder.classList.add('field--bad');
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', err.id);
+      } else {
+        if (err) { err.remove(); }
+        holder.classList.remove('field--bad');
+        input.removeAttribute('aria-invalid');
+      }
+    };
     form.addEventListener('submit', function (ev) {
       messages();
-      if (!form.checkValidity()) { ev.preventDefault(); form.reportValidity(); }
+      if (!form.checkValidity()) {
+        ev.preventDefault();
+        [name, email].forEach(showError);
+        var bad = form.querySelector(':invalid');
+        if (bad) { bad.focus(); }
+      }
     });
+    [name, email].forEach(function (el) { el.addEventListener('blur', function () { messages(); showError(el); }); });
   });
 }());

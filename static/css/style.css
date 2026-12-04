@@ -363,8 +363,9 @@ h1, h2, h3 { line-height: 1.22; margin: 0; letter-spacing: -.01em; }
 .sub__consent { align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
 .sub__consent input { margin-top: 3px; flex: none; }
 .sub .btn { justify-self: start; }
+.sub__policy { font-size: 13.5px; }
 .sub .btn:disabled { opacity: .55; cursor: not-allowed; }
-.sub__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.sub__hp { display: none; }
 .sub__perks { margin: 0 0 18px; padding-left: 20px; color: var(--ink-2); }
 .field--bad input { border-color: var(--danger); }
 .field__err { color: var(--danger); font-size: 13px; }
@@ -443,7 +444,7 @@ a, button, select, label, input[type="checkbox"], input[type="radio"] { touch-ac
   .article-table th, .article-table td, .auth__alt, .auth__alt a, dt, dd, .crumbs, .stat, .tag, .table td, .table th,
   .tab, .hero p, .cta .cta__text, .form__hint, small, .nav .btn, .footer__in span, .auth__demo, .auth__demo b,
   .auth__demo span, .specs dt, .specs dd, .visit__label, .fav__label, .fav__count, .stat span, .tile span, .visit select, .visit input,
-  .badge, .status, .sub__consent, .footer__subtext p, .field__err { font-size: 16px; }
+  .footer__in, .badge, .status, .sub__consent, .sub__policy, .footer__subtext p, .field__err { font-size: 16px; }
   /* области нажатия */
   .logo { min-height: 48px; }
   .nav a, .nav .btn, .nav .link { min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; }

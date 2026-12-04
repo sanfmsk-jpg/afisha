@@ -23,9 +23,9 @@
   </div>
   <label class="check sub__consent {% if errors and errors.consent %}field--bad{% endif %}">
     <input type="checkbox" name="consent" required>
-    <span>Согласен(на) на получение рекламной рассылки и
-      <a href="{{ url_for('privacy') }}">обработку персональных данных</a></span>
+    <span>Согласен(на) на получение рекламной рассылки и обработку персональных данных</span>
   </label>
   {% if errors and errors.consent %}<span class="field__err">{{ errors.consent }}</span>{% endif %}
+  <a class="sub__policy" href="{{ url_for('privacy') }}">Политика конфиденциальности</a>
   <button class="btn" type="submit">Подписаться</button>
 </form>
