@@ -25,6 +25,7 @@ def main(addresses):
     base = os.environ.get('AFISHA_SITE_URL', 'http://127.0.0.1:5000')
     events = db.search_events(date_from=dt.date.today().isoformat())[:3]
     with site.app.test_request_context('/', base_url=base):
+        site.app.preprocess_request()   # заполняет g.user для контекстного процессора
         for addr in addresses:
             sub = {'name': 'Подписчик', 'email': addr, 'unsub_token': 'test-unsubscribe-token',
                    'consent_at': dt.datetime.now().isoformat(timespec='seconds')}
