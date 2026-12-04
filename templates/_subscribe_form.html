@@ -1,0 +1,31 @@
+{# Форма подписки на рассылку: HTML5-валидация + серверная проверка (маршрут /subscribe) #}
+<form class="sub" method="post" action="{{ url_for('subscribe') }}" id="{{ form_id|default('subscribe-form') }}">
+  <input type="hidden" name="source" value="{{ source|default('footer') }}">
+  <div class="sub__hp" aria-hidden="true">
+    <label>Не заполняйте это поле <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <div class="sub__row">
+    <label class="field {% if errors and errors.name %}field--bad{% endif %}">
+      <span class="field__label">Имя</span>
+      <input type="text" name="name" required minlength="2" maxlength="60" autocomplete="given-name"
+             placeholder="Алексей" value="{{ values.name if values else '' }}"
+             {% if errors and errors.name %}aria-invalid="true" aria-describedby="{{ form_id|default('subscribe-form') }}-name-err"{% endif %}>
+      {% if errors and errors.name %}<span class="field__err" id="{{ form_id|default('subscribe-form') }}-name-err">{{ errors.name }}</span>{% endif %}
+    </label>
+    <label class="field {% if errors and errors.email %}field--bad{% endif %}">
+      <span class="field__label">E-mail</span>
+      <input type="email" name="email" required maxlength="120" autocomplete="email" inputmode="email"
+             autocapitalize="none" spellcheck="false" placeholder="name@mail.ru"
+             value="{{ values.email if values else '' }}"
+             {% if errors and errors.email %}aria-invalid="true" aria-describedby="{{ form_id|default('subscribe-form') }}-email-err"{% endif %}>
+      {% if errors and errors.email %}<span class="field__err" id="{{ form_id|default('subscribe-form') }}-email-err">{{ errors.email }}</span>{% endif %}
+    </label>
+  </div>
+  <label class="check sub__consent {% if errors and errors.consent %}field--bad{% endif %}">
+    <input type="checkbox" name="consent" required>
+    <span>Согласен(на) на получение рекламной рассылки и
+      <a href="{{ url_for('privacy') }}">обработку персональных данных</a></span>
+  </label>
+  {% if errors and errors.consent %}<span class="field__err">{{ errors.consent }}</span>{% endif %}
+  <button class="btn" type="submit">Подписаться</button>
+</form>

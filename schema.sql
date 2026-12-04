@@ -2,6 +2,7 @@
 -- СУБД: SQLite 3
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS subscribers;
 DROP TABLE IF EXISTS visits;
 DROP TABLE IF EXISTS favorites;
 DROP TABLE IF EXISTS events;
@@ -77,3 +78,21 @@ CREATE INDEX idx_events_starts_at ON events (starts_at);
 CREATE INDEX idx_events_filter    ON events (status, city_id, category_id, starts_at);
 CREATE INDEX idx_favorites_user   ON favorites (user_id);
 CREATE INDEX idx_visits_user      ON visits (user_id, visited_at);
+
+-- Подписчики email-рассылки (double opt-in, согласие по 152-ФЗ, отписка по ссылке)
+CREATE TABLE subscribers (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    name           TEXT NOT NULL,
+    email          TEXT NOT NULL UNIQUE,
+    status         TEXT NOT NULL DEFAULT 'pending'
+                   CHECK (status IN ('pending', 'active', 'unsubscribed')),
+    segment        TEXT NOT NULL DEFAULT 'new',
+    confirm_token  TEXT NOT NULL UNIQUE,
+    unsub_token    TEXT NOT NULL UNIQUE,
+    consent_at     TEXT NOT NULL,
+    consent_text   TEXT NOT NULL,
+    source         TEXT NOT NULL DEFAULT 'site',
+    created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+    confirmed_at   TEXT,
+    unsubscribed_at TEXT
+);

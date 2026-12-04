@@ -103,4 +103,31 @@
       if (next) { ev.preventDefault(); select(next, true); }
     });
   }
+  // Форма подписки: кнопка недоступна без согласия, понятные сообщения об ошибках на русском
+  document.querySelectorAll('form.sub').forEach(function (form) {
+    var btn = form.querySelector('button[type="submit"]');
+    var consent = form.querySelector('input[name="consent"]');
+    var email = form.querySelector('input[name="email"]');
+    var name = form.querySelector('input[name="name"]');
+    var sync = function () { btn.disabled = !consent.checked; };
+    consent.addEventListener('change', sync);
+    sync();
+    var messages = function () {
+      name.setCustomValidity('');
+      email.setCustomValidity('');
+      if (name.validity.valueMissing || name.validity.tooShort) {
+        name.setCustomValidity('Введите имя — не короче 2 символов');
+      }
+      if (email.validity.valueMissing) {
+        email.setCustomValidity('Укажите адрес электронной почты');
+      } else if (email.validity.typeMismatch || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email.value)) {
+        email.setCustomValidity('Адрес должен быть в формате name@example.ru');
+      }
+    };
+    [name, email].forEach(function (el) { el.addEventListener('input', messages); });
+    form.addEventListener('submit', function (ev) {
+      messages();
+      if (!form.checkValidity()) { ev.preventDefault(); form.reportValidity(); }
+    });
+  });
 }());

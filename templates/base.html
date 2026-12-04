@@ -64,6 +64,13 @@
 <main class="wrap" id="main" tabindex="-1">{% block content %}{% endblock %}</main>
 
 <footer class="footer">
+  <section class="wrap footer__sub" aria-labelledby="sub-title">
+    <div class="footer__subtext">
+      <h2 id="sub-title">Афиша на неделю — на почту</h2>
+      <p>Подборка мероприятий вашего города раз в неделю. Бесплатно, отписка в один клик.</p>
+    </div>
+    {% with form_id = 'subscribe-footer', source = 'footer', values = none, errors = none %}{% include '_subscribe_form.html' %}{% endwith %}
+  </section>
   <div class="wrap footer__in">
     <span>Афиша мероприятий &copy; {{ now.year }}</span>
     <span>Курсовой проект по МДК.09.01 &middot; Передрий А. В., 4ИСИП-1023</span>
@@ -71,6 +78,7 @@
       <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>,
       <a href="tel:{{ contact_phone_href }}">{{ contact_phone }}</a>
     </span>
+    <a href="{{ url_for('privacy') }}">Политика конфиденциальности</a>
   </div>
 </footer>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

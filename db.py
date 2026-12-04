@@ -42,6 +42,35 @@ def init_db():
         conn.commit()
 
 
+# --- Подписчики рассылки -------------------------------------------------------
+
+SUBSCRIBERS_DDL = """
+CREATE TABLE IF NOT EXISTS subscribers (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    name           TEXT NOT NULL,
+    email          TEXT NOT NULL UNIQUE,
+    status         TEXT NOT NULL DEFAULT 'pending'
+                   CHECK (status IN ('pending', 'active', 'unsubscribed')),
+    segment        TEXT NOT NULL DEFAULT 'new',
+    confirm_token  TEXT NOT NULL UNIQUE,
+    unsub_token    TEXT NOT NULL UNIQUE,
+    consent_at     TEXT NOT NULL,
+    consent_text   TEXT NOT NULL,
+    source         TEXT NOT NULL DEFAULT 'site',
+    created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+    confirmed_at   TEXT,
+    unsubscribed_at TEXT
+);
+"""
+
+
+def ensure_subscribers():
+    """Создаёт таблицу подписчиков в уже существующей базе (без пересоздания данных)."""
+    with connect() as conn:
+        conn.executescript(SUBSCRIBERS_DDL)
+        conn.commit()
+
+
 # --- Выборка мероприятий с многокритериальной фильтрацией --------------------
 
 EVENT_SELECT = """

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Отписка от рассылки — Афиша мероприятий{% endblock %}
+{% block content %}
+<div class="auth" role="status">
+  {% if row is none %}
+    <h1>Ссылка недействительна</h1>
+    <p class="auth__lead">Мы не нашли такую подписку. Если письма продолжают приходить, напишите на {{ contact_email }}.</p>
+  {% elif done %}
+    <h1>Вы отписались</h1>
+    <p class="auth__lead">Адрес {{ row.email }} больше не получит писем рассылки. Данные подписки хранятся только для подтверждения отписки.</p>
+    <a class="btn btn--ghost btn--wide" href="{{ url_for('catalog') }}">Перейти к афише</a>
+  {% else %}
+    <h1>Отписаться от рассылки?</h1>
+    <p class="auth__lead">Адрес {{ row.email }} перестанет получать письма «Афиши мероприятий».</p>
+    <form method="post"><button class="btn btn--danger btn--wide" type="submit">Да, отписаться</button></form>
+    <a class="auth__alt" href="{{ url_for('catalog') }}">Остаться и вернуться в афишу</a>
+  {% endif %}
+</div>
+{% endblock %}

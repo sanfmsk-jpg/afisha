@@ -9,6 +9,8 @@ import datetime as dt
 import functools
 import os
 import re
+import secrets
+from urllib.parse import urlencode
 
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
@@ -16,6 +18,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import articles as articles_data
 import db
+import mailer
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('AFISHA_SECRET', 'afisha-dev-secret-key')
@@ -453,6 +456,131 @@ def article_page(slug):
     others = [x for x in articles_data.ARTICLES if x['slug'] != slug]
     return render_template('article.html', a=article, others=others,
                            body_template='articles/%s.html' % slug)
+
+
+# --- Email-рассылка (тема 6): подписка с double opt-in, отписка, политика ---------------------
+
+CONSENT_TEXT = ('Я даю согласие на обработку моего имени и адреса электронной почты '
+                'для отправки рекламно-информационной рассылки «Афиши мероприятий» '
+                'на условиях политики конфиденциальности и согласен получать рекламные письма. '
+                'Согласие можно отозвать в любой момент по ссылке «Отписаться» в письме.')
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+SUBJECTS = {'confirm': 'Подтвердите подписку на Афишу',
+            'welcome': 'Добро пожаловать в Афишу! Что на выходных?'}
+PREHEADERS = {'confirm': 'Осталось нажать одну кнопку — и мы начнём присылать подборки мероприятий.',
+              'welcome': 'Спасибо, что с нами! Собрали ближайшие мероприятия — выбирайте, куда пойти.'}
+
+
+def site_url():
+    return (os.environ.get('AFISHA_SITE_URL') or request.url_root).rstrip('/')
+
+
+@app.template_global()
+def utm(url, campaign, content):
+    """Добавляет к ссылке UTM-метки email-канала (utm_source=email, utm_medium=newsletter)."""
+    sep = '&' if '?' in url else '?'
+    return url + sep + urlencode({'utm_source': 'email', 'utm_medium': 'newsletter',
+                                  'utm_campaign': campaign, 'utm_content': content})
+
+
+def validate_subscription(form):
+    """Серверная проверка формы подписки; возвращает (данные, словарь ошибок)."""
+    name = ' '.join(form.get('name', '').split())
+    email = form.get('email', '').strip().lower()
+    errors = {}
+    if not 2 <= len(name) <= 60:
+        errors['name'] = 'Укажите имя от 2 до 60 символов'
+    elif re.search(r'[<>@/\\]', name):
+        errors['name'] = 'В имени не должно быть символов < > @ / \\'
+    if not EMAIL_RE.match(email) or len(email) > 120:
+        errors['email'] = 'Введите адрес электронной почты в формате name@example.ru'
+    if form.get('consent') != 'on':
+        errors['consent'] = 'Без согласия на обработку данных подписка невозможна'
+    return {'name': name, 'email': email}, errors
+
+
+def send_letter(kind, sub, **extra):
+    """Формирует HTML- и текстовую версии письма из шаблонов и отправляет (или кладёт в data/outbox)."""
+    ctx = dict(sub=sub, site=site_url(), preheader=PREHEADERS[kind],
+               subject=SUBJECTS[kind], contact_email=os.environ.get('AFISHA_EMAIL', 'hello@afisha.example'),
+               unsub_url=site_url() + url_for('unsubscribe', token=sub['unsub_token']),
+               policy_url=site_url() + url_for('privacy'), **extra)
+    html = render_template('email/%s.html' % kind, **ctx)
+    text = render_template('email/%s.txt' % kind, **ctx)
+    msg = mailer.build_message(sub['email'], SUBJECTS[kind], html, text, ctx['unsub_url'])
+    return mailer.send(msg)
+
+
+@app.route('/subscribe', methods=('GET', 'POST'))
+def subscribe():
+    db.ensure_subscribers()
+    values, errors = {'name': '', 'email': ''}, {}
+    if request.method == 'POST':
+        values, errors = validate_subscription(request.form)
+        if request.form.get('website'):          # honeypot: поле скрыто от людей, заполняют боты
+            return render_template('subscribe_result.html', kind='pending')
+        if not errors:
+            now = dt.datetime.now().isoformat(timespec='seconds')
+            row = db.query('SELECT * FROM subscribers WHERE email = ?', (values['email'],), one=True)
+            segment = 'registered' if db.query('SELECT 1 FROM users WHERE email = ?',
+                                               (values['email'],), one=True) else 'new'
+            if row is None:
+                db.execute('INSERT INTO subscribers (name, email, segment, confirm_token, unsub_token,'
+                           ' consent_at, consent_text, source) VALUES (?,?,?,?,?,?,?,?)',
+                           (values['name'], values['email'], segment, secrets.token_urlsafe(24),
+                            secrets.token_urlsafe(24), now, CONSENT_TEXT,
+                            request.form.get('source', 'site')[:30]))
+            elif row['status'] in ('pending', 'unsubscribed'):
+                db.execute("UPDATE subscribers SET name=?, status='pending', segment=?, confirm_token=?,"
+                           " consent_at=?, consent_text=? WHERE id=?",
+                           (values['name'], segment, secrets.token_urlsafe(24), now, CONSENT_TEXT, row['id']))
+            row = db.query('SELECT * FROM subscribers WHERE email = ?', (values['email'],), one=True)
+            if row['status'] == 'pending':       # активному подписчику письмо не шлём (адрес не раскрываем)
+                send_letter('confirm', row, confirm_url=site_url() + url_for(
+                    'subscribe_confirm', token=row['confirm_token']))
+            session['goal'] = 'subscribe'
+            return render_template('subscribe_result.html', kind='pending', email=values['email'])
+        flash('Подписка не оформлена: проверьте выделенные поля', 'error')
+    return render_template('subscribe.html', values=values, errors=errors, consent_text=CONSENT_TEXT)
+
+
+@app.route('/subscribe/confirm/<token>')
+def subscribe_confirm(token):
+    db.ensure_subscribers()
+    row = db.query('SELECT * FROM subscribers WHERE confirm_token = ?', (token,), one=True)
+    if row is None:
+        return render_template('subscribe_result.html', kind='bad'), 404
+    if row['status'] != 'active':
+        db.execute("UPDATE subscribers SET status='active', confirmed_at=?, unsubscribed_at=NULL WHERE id=?",
+                   (dt.datetime.now().isoformat(timespec='seconds'), row['id']))
+        row = db.query('SELECT * FROM subscribers WHERE id = ?', (row['id'],), one=True)
+        events = db.search_events(date_from=dt.date.today().isoformat())[:3]
+        send_letter('welcome', row, events=events)
+    session['goal'] = 'subscribe_confirmed'
+    return render_template('subscribe_result.html', kind='active', name=row['name'])
+
+
+@app.route('/unsubscribe/<token>', methods=('GET', 'POST'))
+def unsubscribe(token):
+    """Страница отписки. POST также принимает запрос One-Click (List-Unsubscribe=One-Click)."""
+    db.ensure_subscribers()
+    row = db.query('SELECT * FROM subscribers WHERE unsub_token = ?', (token,), one=True)
+    if row is None:
+        return render_template('unsubscribe.html', row=None), 404
+    if request.method == 'POST':
+        if row['status'] != 'unsubscribed':
+            db.execute("UPDATE subscribers SET status='unsubscribed', unsubscribed_at=? WHERE id=?",
+                       (dt.datetime.now().isoformat(timespec='seconds'), row['id']))
+        if request.form.get('List-Unsubscribe') == 'One-Click':
+            return '', 200
+        return render_template('unsubscribe.html', row=row, done=True)
+    return render_template('unsubscribe.html', row=row, done=row['status'] == 'unsubscribed')
+
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
 
 
 @app.errorhandler(403)

@@ -350,6 +350,31 @@ h1, h2, h3 { line-height: 1.22; margin: 0; letter-spacing: -.01em; }
   padding: 22px 0; font-size: 13.5px; color: var(--ink-2);
 }
 
+/* --- Подписка на рассылку (тема 6) ---------------------------------------- */
+.footer__sub {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: center;
+  padding: 28px 0 24px; border-bottom: 1px solid var(--line);
+}
+.footer__subtext h2 { margin: 0 0 6px; font-size: 20px; }
+.footer__subtext p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.sub { display: grid; gap: 12px; min-width: 0; }
+.sub__row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+.sub__row .field { min-width: 0; }
+.sub__consent { align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.sub__consent input { margin-top: 3px; flex: none; }
+.sub .btn { justify-self: start; }
+.sub .btn:disabled { opacity: .55; cursor: not-allowed; }
+.sub__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.sub__perks { margin: 0 0 18px; padding-left: 20px; color: var(--ink-2); }
+.field--bad input { border-color: var(--danger); }
+.field__err { color: var(--danger); font-size: 13px; }
+.footer__in a { white-space: nowrap; }
+@media (max-width: 760px) {
+  .footer__sub { grid-template-columns: 1fr; gap: 14px; }
+  .sub__row { grid-template-columns: 1fr; }
+  .sub .btn { justify-self: stretch; }
+}
+
 /* --- Адаптивная вёрстка -------------------------------------------------- */
 @media (max-width: 900px) {
   .event { grid-template-columns: 1fr; grid-template-areas: "cover" "side" "main"; }
@@ -418,7 +443,7 @@ a, button, select, label, input[type="checkbox"], input[type="radio"] { touch-ac
   .article-table th, .article-table td, .auth__alt, .auth__alt a, dt, dd, .crumbs, .stat, .tag, .table td, .table th,
   .tab, .hero p, .cta .cta__text, .form__hint, small, .nav .btn, .footer__in span, .auth__demo, .auth__demo b,
   .auth__demo span, .specs dt, .specs dd, .visit__label, .fav__label, .fav__count, .stat span, .tile span, .visit select, .visit input,
-  .badge, .status { font-size: 16px; }
+  .badge, .status, .sub__consent, .footer__subtext p, .field__err { font-size: 16px; }
   /* области нажатия */
   .logo { min-height: 48px; }
   .nav a, .nav .btn, .nav .link { min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; }
@@ -427,6 +452,7 @@ a, button, select, label, input[type="checkbox"], input[type="radio"] { touch-ac
   .field input, .field select, .field textarea, .visit select, .visit input { min-height: 48px; }
   .chip { min-height: 48px; display: inline-flex; align-items: center; }
   .check { min-height: 48px; }
+  .sub__consent { min-height: 48px; align-items: center; }
   .check input { width: 24px; height: 24px; }
   .crumbs a, .footer a, .auth__alt a, .article-table a { display: inline-block; min-height: 48px; line-height: 48px; }
   .card__title a { display: flex; align-items: center; min-height: 48px; }

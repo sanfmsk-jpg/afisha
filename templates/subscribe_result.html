@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{% if kind == 'active' %}Подписка подтверждена{% elif kind == 'bad' %}Ссылка недействительна{% else %}Проверьте почту{% endif %} — Афиша мероприятий{% endblock %}
+{% block content %}
+<div class="auth" role="status">
+  {% if kind == 'active' %}
+    <h1>Подписка подтверждена</h1>
+    <p class="auth__lead">{{ name }}, спасибо! Приветственное письмо уже в пути. Ближайшая подборка придёт в четверг.</p>
+    <a class="btn btn--wide" href="{{ url_for('catalog') }}">Перейти к афише</a>
+  {% elif kind == 'bad' %}
+    <h1>Ссылка недействительна</h1>
+    <p class="auth__lead">Возможно, она устарела: подписаться можно заново.</p>
+    <a class="btn btn--wide" href="{{ url_for('subscribe') }}">Оформить подписку</a>
+  {% else %}
+    <h1>Проверьте почту</h1>
+    <p class="auth__lead">{% if email %}Мы отправили письмо на <b>{{ email }}</b>.{% else %}Мы отправили письмо.{% endif %}
+      Нажмите в нём кнопку «Подтвердить подписку» — без этого рассылка не начнётся.</p>
+    <p class="form__hint">Не пришло? Загляните в папку «Спам» или оформите подписку ещё раз.</p>
+    <a class="btn btn--ghost btn--wide" href="{{ url_for('catalog') }}">Вернуться в афишу</a>
+  {% endif %}
+</div>
+{% endblock %}
